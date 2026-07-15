@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ห้องเรียนออนไลน์ | Drafting Sheet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bp-navy:#0A2E45;
+    --bp-navy-2:#0E3B58;
+    --bp-panel:#123B5C;
+    --bp-line: rgba(180,215,235,0.14);
+    --bp-line-strong: rgba(180,215,235,0.28);
+    --paper:#EEF2F6;
+    --paper-line: rgba(10,46,69,0.09);
+    --ink:#0A2E45;
+    --ink-soft:#3C5A70;
+    --orange:#FF6B35;
+    --orange-dark:#C8501F;
+    --green:#2FA35B;
+    --red:#E0483F;
+    --m4:#D8931A;
+    --m4-dark:#8A5C0C;
+    --m5:#1E9E93;
+    --m5-dark:#0F5F58;
+    --m6:#D8583D;
+    --m6-dark:#8F3623;
+    --radius:10px;
+    font-family:'IBM Plex Sans Thai', sans-serif;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--bp-navy);
+    background-image:
+      linear-gradient(var(--bp-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--bp-line) 1px, transparent 1px);
+    background-size: 28px 28px;
+    color:var(--ink);
+    min-height:100vh;
+    display:flex; flex-direction:column;
+  }
+  .mono{ font-family:'IBM Plex Mono', monospace; }
+  .corner{
+    position:fixed; width:26px; height:26px; z-index:5; pointer-events:none;
+    border-color: rgba(200,225,240,0.35);
+  }
+  .corner.tl{ top:10px; left:10px; border-top:2px solid; border-left:2px solid; }
+  .corner.tr{ top:10px; right:10px; border-top:2px solid; border-right:2px solid; }
+  .corner.bl{ bottom:10px; left:10px; border-bottom:2px solid; border-left:2px solid; }
+  .corner.br{ bottom:10px; right:10px; border-bottom:2px solid; border-right:2px solid; }
+
+  .hidden{ display:none !important; }
+  main{ flex:1 0 auto; }
+
+  /* ---------- LOGIN ---------- */
+  #login-screen{
+    min-height:70vh; display:flex; align-items:center; justify-content:center; padding:24px;
+  }
+  .login-sheet{
+    width:100%; max-width:460px; background:var(--paper);
+    border:1px solid var(--bp-line-strong);
+    border-radius:4px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.35);
+    position:relative;
+    animation: draw-in 0.5s ease-out;
+  }
+  @keyframes draw-in{ from{opacity:0; transform:translateY(10px);} to{opacity:1; transform:translateY(0);} }
+  .sheet-stamp{
+    position:absolute; top:-14px; left:24px; background:var(--orange); color:#fff;
+    font-family:'IBM Plex Mono', monospace; font-size:11px; letter-spacing:0.08em;
+    padding:4px 10px; border-radius:2px; font-weight:600;
+  }
+  .login-body{ padding:40px 32px 32px; }
+  .login-title{ font-size:22px; font-weight:700; margin:0 0 4px; color:var(--ink); }
+  .login-sub{ font-size:13px; color:var(--ink-soft); margin:0 0 28px; }
+  .field-label{ font-size:12px; font-weight:600; color:var(--ink-soft); display:block; margin-bottom:6px; text-transform:uppercase; letter-spacing:0.04em; }
+  .field{ margin-bottom:18px; }
+  input[type=text], input[type=password]{
+    width:100%; padding:11px 12px; border:1px solid rgba(10,46,69,0.25); border-radius:6px;
+    font-family:'IBM Plex Sans Thai', sans-serif; font-size:14px; background:#fff; color:var(--ink);
+  }
+  input[type=text]:focus, input[type=password]:focus{ outline:2px solid var(--orange); outline-offset:1px; border-color:var(--orange);}
+  .grade-picker{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+  .grade-opt{
+    border:1.5px dashed rgba(10,46,69,0.3); border-radius:6px; padding:12px 4px; text-align:center;
+    cursor:pointer; background:#fff; font-family:'IBM Plex Mono', monospace; font-weight:600; font-size:15px;
+    color:var(--ink-soft); transition: all .15s ease;
+  }
+  .grade-opt:hover{ border-color: var(--orange); color: var(--orange-dark); }
+  .grade-opt.selected{ border-style:solid; border-color:var(--orange); background:#FFF1EA; color:var(--orange-dark); }
+  .btn-primary{
+    width:100%; padding:13px; background:var(--orange); color:#fff; border:none; border-radius:6px;
+    font-family:'IBM Plex Sans Thai', sans-serif; font-weight:600; font-size:15px; cursor:pointer; margin-top:8px;
+    transition: background .15s ease;
+  }
+  .btn-primary:hover{ background:var(--orange-dark); }
+  .login-error{ color:var(--red); font-size:12.5px; margin-top:10px; display:none; }
+
+  /* ---------- APP ---------- */
+  #app{ max-width:1240px; margin:0 auto; padding:20px 20px 40px; }
+
+  .title-block{
+    background:var(--paper); border:1px solid var(--bp-line-strong); border-radius:4px;
+    display:grid; grid-template-columns: 1.3fr 1fr 1fr 1fr auto; overflow:hidden;
+    box-shadow:0 12px 30px rgba(0,0,0,0.25);
+  }
+  .tb-cell{ padding:12px 16px; border-right:1px solid var(--paper-line); }
+  .tb-cell:last-child{ border-right:none; }
+  .tb-label{ font-size:10px; text-transform:uppercase; letter-spacing:0.06em; color:var(--ink-soft); margin:0 0 3px; font-weight:600; }
+  .tb-value{ font-size:14px; font-weight:600; margin:0; color:var(--ink); }
+  .tb-app-name{ font-size:16px; font-weight:700; margin:0 0 2px; }
+  .tb-app-sub{ font-size:11px; color:var(--ink-soft); margin:0; }
+  .logout-btn{
+    background:none; border:1px solid rgba(10,46,69,0.25); border-radius:6px; padding:8px 14px;
+    font-family:'IBM Plex Sans Thai', sans-serif; font-size:13px; cursor:pointer; color:var(--ink-soft);
+  }
+  .logout-btn:hover{ border-color:var(--red); color:var(--red); }
+
+  /* stats panel */
+  .stats-panel{
+    margin-top:18px; background:var(--paper); border:1px solid var(--bp-line-strong); border-radius:6px;
+    padding:16px 18px; display:grid; grid-template-columns: repeat(3, 1fr); gap:16px;
+  }
+  .stat-card{ position:relative; padding-left:14px; border-left:2px dashed rgba(10,46,69,0.25); }
+  .stat-label{ font-size:11px; text-transform:uppercase; letter-spacing:0.05em; color:var(--ink-soft); font-weight:600; margin:0 0 6px; }
+  .stat-value{ font-size:24px; font-weight:700; margin:0; font-family:'IBM Plex Mono', monospace; color:var(--ink); }
+  .stat-sub{ font-size:11.5px; color:var(--ink-soft); margin:4px 0 0; }
+  .stat-bar-track{ height:6px; border-radius:4px; background:rgba(10,46,69,0.1); margin-top:8px; overflow:hidden; }
+  .stat-bar-fill{ height:100%; background:var(--orange); border-radius:4px; transition: width .3s ease; }
+
+  /* dashboard columns */
+  .dashboard{ display:grid; grid-template-columns:repeat(3,1fr); gap:18px; margin-top:18px; }
+  .grade-col{
+    background:var(--paper); border-radius:6px; border:1px solid var(--bp-line-strong);
+    position:relative; overflow:hidden; min-height:200px;
+  }
+  .grade-col-head{
+    padding:14px 18px; display:flex; align-items:center; justify-content:space-between;
+    border-bottom:2px solid;
+  }
+  .grade-col.g-m4 .grade-col-head{ border-color:var(--m4); background: rgba(216,147,26,0.10); }
+  .grade-col.g-m5 .grade-col-head{ border-color:var(--m5); background: rgba(30,158,147,0.10); }
+  .grade-col.g-m6 .grade-col-head{ border-color:var(--m6); background: rgba(216,88,61,0.10); }
+  .col-title{ font-size:15px; font-weight:700; margin:0; }
+  .col-sheet{ font-family:'IBM Plex Mono', monospace; font-size:10.5px; color:var(--ink-soft); margin:2px 0 0; }
+  .lock-badge{ font-size:11px; font-family:'IBM Plex Mono', monospace; padding:3px 8px; border-radius:20px; background:rgba(10,46,69,0.08); color:var(--ink-soft); }
+  .unlock-badge{ font-size:11px; font-family:'IBM Plex Mono', monospace; padding:3px 8px; border-radius:20px; color:#fff; font-weight:600; }
+  .g-m4 .unlock-badge{ background:var(--m4-dark); }
+  .g-m5 .unlock-badge{ background:var(--m5-dark); }
+  .g-m6 .unlock-badge{ background:var(--m6-dark); }
+
+  .subject-list{ padding:14px; display:flex; flex-direction:column; gap:10px; }
+  .subject-card{
+    background:#fff; border:1px solid rgba(10,46,69,0.14); border-radius:6px; padding:12px 14px;
+    cursor:pointer; position:relative; transition: transform .12s ease, box-shadow .12s ease;
+  }
+  .subject-card:hover{ transform:translateY(-2px); box-shadow:0 8px 18px rgba(10,46,69,0.14); }
+  .subject-card::before{
+    content:""; position:absolute; top:0; right:0; width:0; height:0;
+    border-style:solid; border-width:0 16px 16px 0; border-color: transparent currentColor transparent transparent;
+    opacity:0.18;
+  }
+  .g-m4 .subject-card::before{ color:var(--m4); }
+  .g-m5 .subject-card::before{ color:var(--m5); }
+  .g-m6 .subject-card::before{ color:var(--m6); }
+  .subj-code{ font-family:'IBM Plex Mono', monospace; font-size:11px; font-weight:600; color:var(--ink-soft); }
+  .subj-name{ font-size:14px; font-weight:600; margin:3px 0 0; color:var(--ink); }
+  .subj-meta{ font-size:11.5px; color:var(--ink-soft); margin-top:6px; display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  .subj-badge{ font-family:'IBM Plex Mono', monospace; font-size:10.5px; padding:2px 7px; border-radius:20px; font-weight:600; }
+  .subj-badge.done{ background:#EAF7EE; color:var(--green); }
+  .subj-badge.todo{ background:rgba(10,46,69,0.07); color:var(--ink-soft); }
+
+  .grade-col.locked .subject-list{ position:relative; }
+  .grade-col.locked .subject-card{ pointer-events:none; }
+  .locked-overlay{
+    position:absolute; inset:0; z-index:3;
+    background-image: repeating-linear-gradient(45deg, rgba(10,46,69,0.06) 0 8px, rgba(10,46,69,0.11) 8px 16px);
+    display:flex; align-items:center; justify-content:center; flex-direction:column; gap:8px;
+    backdrop-filter: blur(1.5px);
+  }
+  .lock-icon-wrap{
+    width:46px; height:46px; border-radius:50%; background:rgba(10,46,69,0.85); color:#fff;
+    display:flex; align-items:center; justify-content:center; font-size:19px;
+  }
+  .locked-text{ font-size:12.5px; color:var(--ink-soft); background:rgba(255,255,255,0.85); padding:4px 10px; border-radius:20px; font-weight:600; }
+
+  /* ---------- MODAL ---------- */
+  .modal-backdrop{
+    position:fixed; inset:0; background:rgba(6,22,34,0.6); z-index:50;
+    display:flex; align-items:center; justify-content:center; padding:20px;
+  }
+  .modal-sheet{
+    background:var(--paper); width:100%; max-width:720px; max-height:88vh; border-radius:6px;
+    display:flex; flex-direction:column; overflow:hidden; box-shadow:0 30px 80px rgba(0,0,0,0.45);
+    animation: draw-in .25s ease-out;
+  }
+  .modal-head{ padding:18px 24px; border-bottom:1px solid var(--paper-line); display:flex; justify-content:space-between; align-items:flex-start; gap:12px; }
+  .modal-code{ font-family:'IBM Plex Mono', monospace; font-size:11px; color:var(--ink-soft); font-weight:600; }
+  .modal-title{ font-size:18px; font-weight:700; margin:2px 0 0; }
+  .modal-close{ background:none; border:none; font-size:20px; cursor:pointer; color:var(--ink-soft); line-height:1; padding:4px; }
+  .modal-close:hover{ color:var(--red); }
+  .modal-tabs{ display:flex; border-bottom:1px solid var(--paper-line); padding:0 24px; gap:4px; }
+  .modal-tab{
+    padding:11px 6px; margin-right:18px; background:none; border:none; cursor:pointer; font-size:13.5px;
+    font-weight:600; color:var(--ink-soft); border-bottom:2.5px solid transparent; font-family:'IBM Plex Sans Thai', sans-serif;
+  }
+  .modal-tab.active{ color:var(--orange-dark); border-color:var(--orange); }
+  .modal-body{ padding:22px 24px; overflow-y:auto; }
+  .topic-block{ margin-bottom:18px; }
+  .topic-title{ font-size:14.5px; font-weight:700; margin:0 0 6px; display:flex; gap:8px; align-items:baseline; }
+  .topic-num{ font-family:'IBM Plex Mono', monospace; font-size:12px; color:var(--orange-dark); }
+  .topic-body{ font-size:13.5px; line-height:1.75; color:var(--ink-soft); margin:0; }
+
+  .quiz-q{ margin-bottom:20px; padding-bottom:18px; border-bottom:1px dashed rgba(10,46,69,0.15); }
+  .quiz-q:last-child{ border-bottom:none; }
+  .quiz-q-text{ font-size:14px; font-weight:600; margin:0 0 10px; }
+  .quiz-opt{
+    display:flex; align-items:center; gap:10px; padding:9px 12px; border:1px solid rgba(10,46,69,0.18);
+    border-radius:6px; margin-bottom:7px; cursor:pointer; font-size:13.5px; background:#fff;
+  }
+  .quiz-opt:hover{ border-color:var(--orange); }
+  .quiz-opt.picked{ border-color:var(--orange); background:#FFF1EA; }
+  .quiz-opt.correct{ border-color:var(--green); background:#EAF7EE; }
+  .quiz-opt.incorrect{ border-color:var(--red); background:#FCEAE9; }
+  .quiz-opt-letter{ font-family:'IBM Plex Mono', monospace; font-weight:700; font-size:12px; width:20px; text-align:center; color:var(--ink-soft); }
+  .quiz-submit{
+    background:var(--orange); color:#fff; border:none; padding:11px 22px; border-radius:6px; font-weight:600;
+    font-size:14px; cursor:pointer; font-family:'IBM Plex Sans Thai', sans-serif;
+  }
+  .quiz-submit:hover{ background:var(--orange-dark); }
+  .quiz-result{
+    margin-top:16px; padding:14px 16px; border-radius:6px; background:#0A2E45; color:#fff; font-size:14px;
+    display:none; align-items:center; justify-content:space-between;
+  }
+  .quiz-result.show{ display:flex; }
+  .quiz-score{ font-family:'IBM Plex Mono', monospace; font-size:20px; font-weight:700; }
+
+  /* ---------- FOOTER ---------- */
+  footer.site-footer{
+    flex-shrink:0; background:var(--bp-navy-2); border-top:1px solid rgba(180,215,235,0.2);
+    margin-top:24px;
+  }
+  .footer-inner{
+    max-width:1240px; margin:0 auto; padding:22px 24px; display:grid;
+    grid-template-columns: 1.2fr 1fr 1fr; gap:18px; align-items:center;
+  }
+  .footer-brand{ display:flex; align-items:center; gap:10px; }
+  .footer-stamp{
+    width:34px; height:34px; border:1.5px dashed rgba(200,225,240,0.5); border-radius:6px;
+    display:flex; align-items:center; justify-content:center; font-family:'IBM Plex Mono', monospace;
+    font-size:12px; font-weight:700; color:#BFDCEC; flex-shrink:0;
+  }
+  .footer-title{ font-size:13px; font-weight:600; color:#EAF3FA; margin:0; }
+  .footer-sub{ font-size:11px; color:#8FB4CB; margin:2px 0 0; }
+  .footer-item-label{ font-size:10px; text-transform:uppercase; letter-spacing:0.06em; color:#6E97AF; margin:0 0 3px; font-weight:600; }
+  .footer-item-value{ font-size:13px; color:#EAF3FA; margin:0; font-family:'IBM Plex Mono', monospace; }
+  .footer-item-value a{ color:#EAF3FA; text-decoration:none; border-bottom:1px dashed rgba(234,243,250,0.4); }
+  .footer-item-value a:hover{ color:var(--orange); border-color:var(--orange); }
+
+  @media (max-width: 900px){
+    .dashboard{ grid-template-columns:1fr; }
+    .stats-panel{ grid-template-columns:1fr; }
+    .title-block{ grid-template-columns:1fr 1fr; }
+    .tb-cell:nth-child(4){ display:none; }
+    .tb-cell:last-child{ grid-column:1/3; display:flex; justify-content:flex-end; border-top:1px solid var(--paper-line); }
+    .footer-inner{ grid-template-columns:1fr; text-align:left; }
+  }
+  @media (prefers-reduced-motion: reduce){
+    .login-sheet, .modal-sheet{ animation:none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div>
+
+<main>
+<div id="login-screen">
+  <div class="login-sheet">
+    <div class="sheet-stamp mono">SHEET 01 / LOGIN</div>
+    <div class="login-body">
+      <p class="login-title">เข้าสู่ระบบห้องเรียน</p>
+      <p class="login-sub">กรอกชื่อผู้ใช้และเลือกระดับชั้นของคุณเพื่อเริ่มเรียน</p>
+
+      <div class="field">
+        <label class="field-label">ชื่อผู้ใช้</label>
+        <input type="text" id="username" placeholder="เช่น somchai.s">
+      </div>
+      <div class="field">
+        <label class="field-label">รหัสผ่าน</label>
+        <input type="password" id="password" placeholder="••••••••">
+      </div>
+      <div class="field">
+        <label class="field-label">เลือกระดับชั้น</label>
+        <div class="grade-picker" id="grade-picker">
+          <div class="grade-opt" data-grade="m4">ม.4</div>
+          <div class="grade-opt" data-grade="m5">ม.5</div>
+          <div class="grade-opt" data-grade="m6">ม.6</div>
+        </div>
+      </div>
+      <button class="btn-primary" id="login-btn">เข้าสู่ระบบ</button>
+      <p class="login-error" id="login-error">กรุณากรอกชื่อผู้ใช้ รหัสผ่าน และเลือกระดับชั้น</p>
+    </div>
+  </div>
+</div>
+
+<div id="app" class="hidden">
+  <div class="title-block">
+    <div class="tb-cell">
+      <p class="tb-app-name">ห้องเรียนออนไลน์ E-Learning</p>
+      <p class="tb-app-sub">โครงการเรียนรู้เชิงเทคโนโลยีและอุตสาหกรรม</p>
+    </div>
+    <div class="tb-cell">
+      <p class="tb-label">ผู้เรียน</p>
+      <p class="tb-value mono" id="tb-student">-</p>
+    </div>
+    <div class="tb-cell">
+      <p class="tb-label">ระดับชั้น</p>
+      <p class="tb-value mono" id="tb-grade">-</p>
+    </div>
+    <div class="tb-cell">
+      <p class="tb-label">มาตราส่วน / วันที่</p>
+      <p class="tb-value mono" id="tb-date">1:1</p>
+    </div>
+    <div class="tb-cell" style="display:flex; align-items:center;">
+      <button class="logout-btn" id="logout-btn">ออกจากระบบ</button>
+    </div>
+  </div>
+
+  <div class="stats-panel" id="stats-panel"></div>
+
+  <div class="dashboard" id="dashboard"></div>
+</div>
+</main>
+
+<div id="modal-root"></div>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <div class="footer-stamp mono">ผจ.</div>
+      <div>
+        <p class="footer-title">ผู้จัดทำเว็บไซต์</p>
+        <p class="footer-sub">นาย ฐิติพงศ์ บุตะเขียว</p>
+      </div>
+    </div>
+    <div class="footer-item">
+      <p class="footer-item-label">เบอร์โทรศัพท์</p>
+      <p class="footer-item-value"><a href="tel:0949824272">T 094-9824-272</a></p>
+    </div>
+    <div class="footer-item">
+      <p class="footer-item-label">อีเมล</p>
+      <p class="footer-item-value"><a href="mailto:tithipong23856@gmail.com">tithipong23856@gmail.com</a></p>
+    </div>
+  </div>
+</footer>
+
+<script>
+const DATA = {
+  m4: {
+    label: "ม.4", accentClass:"g-m4", sheetNo:"01",
+    subjects: [
+      {
+        code:"ค31101", name:"คณิตศาสตร์ 1",
+        topics:[
+          {title:"เซต (Set)", body:"การเขียนเซตด้วยการแจกแจงสมาชิกและการบอกเงื่อนไข ความสัมพันธ์ระหว่างเซต เช่น เซตย่อยและเซตเท่ากัน รวมถึงการดำเนินการของเซต ได้แก่ ยูเนียน อินเตอร์เซกชัน คอมพลีเมนต์ และผลต่าง พร้อมการใช้แผนภาพเวนน์-ออยเลอร์ช่วยแสดงความสัมพันธ์"},
+          {title:"ตรรกศาสตร์เบื้องต้น", body:"ประพจน์คือข้อความที่บอกค่าความจริงได้ว่าจริงหรือเท็จ การเชื่อมประพจน์ด้วยตัวเชื่อม และ หรือ ถ้า...แล้ว ก็ต่อเมื่อ และนิเสธ พร้อมวิธีสร้างตารางค่าความจริงเพื่อตรวจสอบความสมเหตุสมผลของการอ้างเหตุผล"},
+          {title:"ระบบจำนวนจริง", body:"การจำแนกจำนวนออกเป็นจำนวนตรรกยะและจำนวนอตรรกยะ สมบัติของการบวกและการคูณของจำนวนจริง การเขียนช่วงของจำนวนจริงบนเส้นจำนวน และการแก้อสมการเชิงเส้นตัวแปรเดียว"},
+          {title:"การแก้สมการและอสมการ", body:"หลักการแก้สมการเชิงเส้นตัวแปรเดียวและระบบสมการสองตัวแปรด้วยวิธีแทนค่าและกำจัดตัวแปร พร้อมการนำไปประยุกต์ใช้แก้โจทย์ปัญหาในชีวิตประจำวัน"},
+          {title:"ความสัมพันธ์และฟังก์ชันเบื้องต้น", body:"นิยามของความสัมพันธ์ โดเมนและเรนจ์ของฟังก์ชัน และการเขียนกราฟของฟังก์ชันเชิงเส้นอย่างง่ายบนระนาบพิกัดฉาก"}
+        ],
+        quiz:[
+          {q:"เซต A = {1,2,3} และ B = {2,3,4} ผลของ A ∩ B คือข้อใด", opts:["{1,2,3,4}","{2,3}","{1,4}","∅"], a:1},
+          {q:"ข้อใดคือประพจน์", opts:["กรุงเทพฯ เป็นเมืองหลวงของไทย","x + 2 = 5","วันนี้อากาศดีจัง","เธอชื่ออะไร"], a:0},
+          {q:"จำนวนใดต่อไปนี้เป็นจำนวนอตรรกยะ", opts:["3/4","√2","0.5","-7"], a:1},
+          {q:"ถ้า p จริง และ q เท็จ ค่าความจริงของ p ∧ q คือข้อใด", opts:["จริง","เท็จ","ไม่สามารถระบุได้","ทั้งจริงและเท็จ"], a:1},
+          {q:"เซตว่างเขียนแทนด้วยสัญลักษณ์ใด", opts:["{0}","∪","∅","∈"], a:2}
+        ]
+      },
+      {
+        code:"ว31111", name:"เทคโนโลยี 1",
+        topics:[
+          {title:"กระบวนการออกแบบเชิงวิศวกรรม", body:"ขั้นตอนหลักได้แก่ การระบุปัญหา การรวบรวมข้อมูลและแนวคิด การออกแบบวิธีการแก้ปัญหาหลายแนวทาง การเลือกแนวทางที่เหมาะสม การสร้างชิ้นงานต้นแบบ และการทดสอบประเมินผลเพื่อปรับปรุงซ้ำจนได้ผลลัพธ์ที่ดีที่สุด"},
+          {title:"วัสดุและคุณสมบัติ", body:"การพิจารณาคุณสมบัติของวัสดุ เช่น ความแข็งแรง ความทนทาน น้ำหนัก และต้นทุน เพื่อเลือกวัสดุที่เหมาะสมกับลักษณะงานและข้อจำกัดของโครงงาน"},
+          {title:"การสร้างชิ้นงานต้นแบบ", body:"หลักการสร้างต้นแบบ (Prototype) เพื่อทดสอบแนวคิดก่อนผลิตจริง ช่วยลดความเสี่ยงและต้นทุน พร้อมแนวทางการเก็บข้อมูลจากการทดสอบเพื่อนำไปปรับปรุงแบบ"},
+          {title:"การระดมความคิดและการสร้างสรรค์ไอเดีย", body:"เทคนิคการระดมความคิด (Brainstorming) เพื่อหาแนวทางแก้ปัญหาให้ได้หลากหลายที่สุดก่อนคัดเลือกแนวทางที่เหมาะสมและเป็นไปได้จริงมาพัฒนาต่อ"},
+          {title:"การนำเสนอผลงานออกแบบ", body:"หลักการอธิบายแนวคิด กระบวนการทำงาน และผลลัพธ์ของชิ้นงานให้ผู้อื่นเข้าใจอย่างเป็นระบบ ทั้งในรูปแบบการพูดนำเสนอและเอกสารประกอบ"}
+        ],
+        quiz:[
+          {q:"ขั้นตอนแรกของกระบวนการออกแบบเชิงวิศวกรรมคือข้อใด", opts:["สร้างต้นแบบ","ระบุปัญหา","ทดสอบชิ้นงาน","เลือกวัสดุ"], a:1},
+          {q:"เหตุใดจึงต้องสร้างชิ้นงานต้นแบบก่อนผลิตจริง", opts:["เพื่อความสวยงาม","เพื่อลดความเสี่ยงและทดสอบแนวคิด","เพื่อประหยัดเวลาเท่านั้น","ไม่มีความจำเป็น"], a:1},
+          {q:"ปัจจัยใดไม่เกี่ยวข้องกับการเลือกวัสดุ", opts:["ความแข็งแรง","สีโปรดของผู้ออกแบบ","ต้นทุน","น้ำหนัก"], a:1},
+          {q:"การประเมินผลชิ้นงานต้นแบบมีจุดประสงค์ใด", opts:["เพื่อขายชิ้นงาน","เพื่อหาจุดบกพร่องและปรับปรุง","เพื่อจบโครงการทันที","เพื่อเก็บเป็นของที่ระลึก"], a:1},
+          {q:"ข้อใดคือความหมายของกระบวนการออกแบบเชิงวิศวกรรม", opts:["การทำงานตามความรู้สึก","ขั้นตอนที่เป็นระบบในการแก้ปัญหาและสร้างสรรค์ผลงาน","การเขียนโปรแกรมคอมพิวเตอร์","การเลือกซื้อวัสดุราคาถูกที่สุด"], a:1}
+        ]
+      },
+      {
+        code:"ค31231", name:"คณิตศาสตร์เชิงอุตสาหกรรม 1",
+        topics:[
+          {title:"อัตราส่วนและสัดส่วนในงานอุตสาหกรรม", body:"การประยุกต์ใช้อัตราส่วนในการคำนวณสัดส่วนของส่วนผสม กำลังคน หรือทรัพยากรในกระบวนการผลิต และการแก้โจทย์ปัญหาสัดส่วนที่พบในสายงานอุตสาหกรรม"},
+          {title:"ระบบหน่วยวัดและการแปลงหน่วย", body:"หน่วยวัดในระบบสากล (SI) เช่น เมตร กิโลกรัม วินาที การแปลงหน่วยระหว่างระบบเมตริกและระบบอังกฤษ ซึ่งจำเป็นต่อการอ่านแบบและการคำนวณในงานช่าง"},
+          {title:"การคำนวณพื้นที่และปริมาตร", body:"สูตรคำนวณพื้นที่ผิวและปริมาตรของรูปทรงเรขาคณิตพื้นฐานที่พบในชิ้นงาน เพื่อประเมินปริมาณวัสดุที่ต้องใช้ในการผลิต"},
+          {title:"เปอร์เซ็นต์และการคำนวณต้นทุน", body:"การคำนวณส่วนลด กำไร และต้นทุนการผลิตโดยใช้หลักร้อยละ ซึ่งนำไปประยุกต์ใช้ในการประเมินความคุ้มค่าของงานอุตสาหกรรม"},
+          {title:"กราฟและการแปลความหมายข้อมูล", body:"การอ่านและสร้างกราฟแท่งและกราฟเส้นเพื่อนำเสนอข้อมูลปริมาณการผลิตหรือผลการดำเนินงานให้เข้าใจง่าย"}
+        ],
+        quiz:[
+          {q:"ถ้าอัตราส่วนของปูนต่อทรายคือ 1:3 หากใช้ปูน 4 ถุง ต้องใช้ทรายกี่ถุง", opts:["3","8","12","4"], a:2},
+          {q:"1 เมตร เท่ากับกี่เซนติเมตร", opts:["10","100","1000","0.1"], a:1},
+          {q:"หน่วยฐานของมวลในระบบ SI คือข้อใด", opts:["กรัม","ปอนด์","กิโลกรัม","ตัน"], a:2},
+          {q:"ปริมาตรของทรงลูกบาศก์ที่มีด้านยาว 3 เซนติเมตร เท่ากับข้อใด", opts:["9 ลูกบาศก์เซนติเมตร","27 ลูกบาศก์เซนติเมตร","18 ลูกบาศก์เซนติเมตร","6 ลูกบาศก์เซนติเมตร"], a:1},
+          {q:"การแปลงหน่วยมีความสำคัญต่องานอุตสาหกรรมอย่างไร", opts:["ไม่มีความสำคัญ","ช่วยให้สื่อสารและคำนวณงานได้ถูกต้องตรงกัน","ใช้เพื่อความสวยงามของเอกสาร","ใช้แทนการเขียนแบบ"], a:1}
+        ]
+      },
+      {
+        code:"ศ31261", name:"การเขียนแบบ 1",
+        topics:[
+          {title:"เครื่องมือและอุปกรณ์เขียนแบบ", body:"อุปกรณ์พื้นฐาน เช่น ดินสอเขียนแบบ ไม้ฉาก วงเวียน บรรทัดสามเหลี่ยม และกระดาษเขียนแบบ พร้อมวิธีการดูแลรักษาและใช้งานอย่างถูกวิธี"},
+          {title:"ชนิดของเส้นในงานเขียนแบบ", body:"เส้นแต่ละชนิดสื่อความหมายต่างกัน เช่น เส้นขอบรูปที่มองเห็น เส้นประแทนขอบที่มองไม่เห็น เส้นศูนย์กลาง และเส้นบอกขนาด ซึ่งต้องเขียนตามมาตรฐานเพื่อให้สื่อสารได้ถูกต้อง"},
+          {title:"มาตราส่วนในการเขียนแบบ", body:"การย่อหรือขยายขนาดชิ้นงานจริงให้พอดีกับกระดาษ เช่น มาตราส่วน 1:2 หรือ 2:1 พร้อมหลักการเลือกมาตราส่วนที่เหมาะสมกับขนาดชิ้นงาน"},
+          {title:"ตัวอักษรและตัวเลขมาตรฐานในงานเขียนแบบ", body:"รูปแบบการเขียนตัวอักษรและตัวเลขให้เป็นมาตรฐานเดียวกัน ทั้งขนาดและความหนาของเส้น เพื่อให้ผู้อ่านแบบเข้าใจตรงกันอย่างชัดเจน"},
+          {title:"การจัดวางภาพและการพับแบบ", body:"หลักการจัดวางภาพฉายบนกระดาษเขียนแบบให้เป็นระเบียบและใช้พื้นที่อย่างเหมาะสม พร้อมมาตรฐานการพับแบบเพื่อการจัดเก็บและเผยแพร่"}
+        ],
+        quiz:[
+          {q:"เส้นประในงานเขียนแบบใช้แทนสิ่งใด", opts:["เส้นขอบที่มองเห็นได้","เส้นขอบที่มองไม่เห็น","เส้นบอกขนาด","เส้นศูนย์กลาง"], a:1},
+          {q:"มาตราส่วน 1:2 หมายความว่าอย่างไร", opts:["ชิ้นงานจริงเล็กกว่าภาพวาด 2 เท่า","ภาพวาดเล็กกว่าชิ้นงานจริง 2 เท่า","ภาพวาดเท่ากับชิ้นงานจริง","ไม่มีความสัมพันธ์กัน"], a:1},
+          {q:"อุปกรณ์ใดใช้สำหรับเขียนวงกลมในงานเขียนแบบ", opts:["ไม้ฉาก","วงเวียน","ยางลบ","บรรทัดสามเหลี่ยม"], a:1},
+          {q:"เส้นชนิดใดใช้บอกขนาดของชิ้นงาน", opts:["เส้นบอกขนาด","เส้นประ","เส้นขอบรูป","เส้นศูนย์กลาง"], a:0},
+          {q:"เหตุใดงานเขียนแบบจึงต้องมีมาตรฐานเส้นที่ชัดเจน", opts:["เพื่อความสวยงามเพียงอย่างเดียว","เพื่อให้ผู้อ่านแบบเข้าใจตรงกันไม่ว่าจะเป็นใคร","ไม่มีเหตุผลพิเศษ","เพื่อประหยัดหมึก"], a:1}
+        ]
+      },
+      {
+        code:"ว31112", name:"เทคโนโลยี 2",
+        topics:[
+          {title:"แนวคิดพื้นฐานการเขียนโปรแกรม", body:"ความหมายของตัวแปร การกำหนดค่า คำสั่งเงื่อนไข (if-else) และคำสั่งวนซ้ำ (loop) ซึ่งเป็นโครงสร้างพื้นฐานที่ใช้ควบคุมการทำงานของโปรแกรมทุกภาษา"},
+          {title:"ผังงาน (Flowchart)", body:"สัญลักษณ์มาตรฐานของผังงาน เช่น สัญลักษณ์เริ่มต้น-สิ้นสุด การประมวลผล การตัดสินใจ และการนำเข้า-แสดงผล ใช้สื่อสารลำดับขั้นตอนการทำงานของโปรแกรมก่อนลงมือเขียนโค้ดจริง"},
+          {title:"การแก้ปัญหาด้วยขั้นตอนวิธี", body:"หลักการออกแบบอัลกอริทึมเพื่อแก้ปัญหาอย่างเป็นระบบ โดยแตกปัญหาใหญ่เป็นขั้นตอนย่อยที่ชัดเจนและสามารถนำไปเขียนเป็นโปรแกรมได้"},
+          {title:"ตัวแปรชนิดข้อมูลและตัวดำเนินการ", body:"ชนิดข้อมูลพื้นฐาน เช่น จำนวนเต็ม ทศนิยม และข้อความ พร้อมตัวดำเนินการทางคณิตศาสตร์และตรรกะที่ใช้ประมวลผลค่าต่าง ๆ ในโปรแกรม"},
+          {title:"การทดสอบและแก้ไขข้อผิดพลาดของโปรแกรม", body:"เทคนิคการตรวจสอบและแก้ไขข้อผิดพลาด (Debugging) ที่เกิดขึ้นระหว่างการเขียนโปรแกรม เพื่อให้โปรแกรมทำงานได้ถูกต้องตามที่ออกแบบไว้"}
+        ],
+        quiz:[
+          {q:"คำสั่งใดใช้สำหรับตรวจสอบเงื่อนไขในโปรแกรม", opts:["for","if","print","var"], a:1},
+          {q:"สัญลักษณ์รูปสี่เหลี่ยมขนมเปียกปูนในผังงานหมายถึงข้อใด", opts:["การเริ่มต้นและสิ้นสุด","การตัดสินใจ","การประมวลผล","การนำเข้าข้อมูล"], a:1},
+          {q:"อัลกอริทึมหมายถึงข้อใด", opts:["ภาษาที่ใช้เขียนโปรแกรมเท่านั้น","ขั้นตอนวิธีการแก้ปัญหาอย่างเป็นระบบ","ชื่อของโปรแกรม","อุปกรณ์คอมพิวเตอร์"], a:1},
+          {q:"คำสั่งวนซ้ำมีประโยชน์อย่างไร", opts:["ทำให้โปรแกรมทำงานช้าลง","ทำให้ทำงานซ้ำ ๆ ได้โดยไม่ต้องเขียนคำสั่งซ้ำหลายครั้ง","ใช้แสดงผลลัพธ์เพียงอย่างเดียว","ไม่มีประโยชน์ใด ๆ"], a:1},
+          {q:"ตัวแปรในโปรแกรมมีหน้าที่ใด", opts:["เก็บค่าข้อมูลเพื่อนำไปใช้งาน","ตกแต่งหน้าจอโปรแกรม","เชื่อมต่ออินเทอร์เน็ต","ลบไฟล์ในเครื่อง"], a:0}
+        ]
+      }
+    ]
+  },
+  m5: {
+    label:"ม.5", accentClass:"g-m5", sheetNo:"02",
+    subjects:[
+      {
+        code:"ว32102", name:"การงานอาชีพ 2",
+        topics:[
+          {title:"การวางแผนอาชีพและอาชีพอิสระ", body:"แนวทางการสำรวจความถนัดของตนเอง การวิเคราะห์โอกาสทางอาชีพ และหลักการเริ่มต้นประกอบอาชีพอิสระอย่างมีแผนงานที่ชัดเจน"},
+          {title:"หลักการบริหารจัดการงานและทรัพยากร", body:"การวางแผนการใช้เวลา แรงงาน และเงินทุนอย่างมีประสิทธิภาพ เพื่อให้การทำงานหรือประกอบธุรกิจบรรลุเป้าหมายที่ตั้งไว้"},
+          {title:"คุณธรรมจริยธรรมในการทำงาน", body:"ความซื่อสัตย์ ความรับผิดชอบ และการทำงานร่วมกับผู้อื่นอย่างมีน้ำใจ ซึ่งเป็นรากฐานสำคัญของความสำเร็จในทุกอาชีพ"},
+          {title:"การตลาดเบื้องต้นสำหรับอาชีพอิสระ", body:"หลักการวิเคราะห์กลุ่มลูกค้าเป้าหมาย การตั้งราคาสินค้าหรือบริการ และการเลือกช่องทางการจำหน่ายที่เหมาะสมกับกิจการขนาดเล็ก"},
+          {title:"การจัดทำบัญชีรายรับรายจ่ายเบื้องต้น", body:"วิธีการบันทึกรายรับและรายจ่ายอย่างเป็นระบบ เพื่อควบคุมสถานะทางการเงินและวางแผนการดำเนินกิจการในระยะยาว"}
+        ],
+        quiz:[
+          {q:"สิ่งแรกที่ควรทำก่อนวางแผนประกอบอาชีพอิสระคือข้อใด", opts:["กู้เงินจำนวนมาก","สำรวจความถนัดและความสนใจของตนเอง","เปิดร้านทันที","ลอกเลียนธุรกิจผู้อื่น"], a:1},
+          {q:"การบริหารทรัพยากรที่ดีควรคำนึงถึงสิ่งใด", opts:["ใช้ทรัพยากรให้หมดเร็วที่สุด","ใช้ทรัพยากรอย่างคุ้มค่าและมีแผน","ไม่ต้องวางแผนล่วงหน้า","เน้นปริมาณมากกว่าคุณภาพ"], a:1},
+          {q:"คุณธรรมข้อใดสำคัญที่สุดในการทำงานร่วมกับผู้อื่น", opts:["ความซื่อสัตย์และรับผิดชอบ","ความเห็นแก่ตัว","การแข่งขันเอาชนะเพียงอย่างเดียว","การหลีกเลี่ยงงานที่ยาก"], a:0},
+          {q:"อาชีพอิสระแตกต่างจากการเป็นลูกจ้างอย่างไร", opts:["ไม่มีความแตกต่าง","ผู้ประกอบอาชีพอิสระเป็นผู้บริหารจัดการกิจการของตนเอง","อาชีพอิสระไม่ต้องทำงาน","ลูกจ้างมีความเสี่ยงมากกว่า"], a:1},
+          {q:"การวางแผนการใช้เวลาที่ดีส่งผลอย่างไรต่อการทำงาน", opts:["ทำให้งานล่าช้าลง","ช่วยให้ทำงานสำเร็จตามเป้าหมายอย่างมีประสิทธิภาพ","ไม่มีผลใด ๆ","ทำให้เสียเวลามากขึ้น"], a:1}
+        ]
+      },
+      {
+        code:"ว32061", name:"เทคโนโลยีเสริม 1",
+        topics:[
+          {title:"วงจรไฟฟ้าเบื้องต้น", body:"ส่วนประกอบของวงจรไฟฟ้า ได้แก่ แหล่งจ่ายไฟ ตัวนำ และโหลด รวมถึงความแตกต่างระหว่างวงจรอนุกรมและวงจรขนาน"},
+          {title:"อุปกรณ์อิเล็กทรอนิกส์พื้นฐาน", body:"หน้าที่ของอุปกรณ์พื้นฐาน เช่น ตัวต้านทาน ไดโอด และทรานซิสเตอร์ ในการควบคุมกระแสไฟฟ้าภายในวงจร"},
+          {title:"การอ่านค่าและวัดปริมาณไฟฟ้า", body:"การใช้มัลติมิเตอร์วัดค่าแรงดัน กระแส และความต้านทาน พร้อมหลักความปลอดภัยในการปฏิบัติงานกับไฟฟ้า"},
+          {title:"กฎของโอห์มและการคำนวณวงจรไฟฟ้า", body:"ความสัมพันธ์ระหว่างแรงดันไฟฟ้า กระแสไฟฟ้า และความต้านทานตามกฎของโอห์ม พร้อมตัวอย่างการคำนวณค่าต่าง ๆ ในวงจรไฟฟ้าอย่างง่าย"},
+          {title:"ความปลอดภัยในการปฏิบัติงานไฟฟ้า", body:"ข้อควรระวังและอุปกรณ์ป้องกันอันตรายที่จำเป็นต้องใช้ทุกครั้งเมื่อปฏิบัติงานเกี่ยวกับไฟฟ้า เพื่อป้องกันอุบัติเหตุจากไฟฟ้าดูด"}
+        ],
+        quiz:[
+          {q:"อุปกรณ์ใดทำหน้าที่จำกัดปริมาณกระแสไฟฟ้าในวงจร", opts:["ตัวต้านทาน","ไดโอด","สายไฟ","แบตเตอรี่"], a:0},
+          {q:"วงจรอนุกรมมีลักษณะอย่างไร", opts:["กระแสไฟฟ้าไหลผ่านเส้นทางเดียวตลอดวงจร","กระแสไฟฟ้าไหลแยกหลายเส้นทาง","ไม่มีกระแสไฟฟ้าไหล","ใช้ได้เฉพาะไฟฟ้ากระแสสลับ"], a:0},
+          {q:"เครื่องมือใดใช้วัดค่าแรงดันไฟฟ้า", opts:["มัลติมิเตอร์","ตลับเมตร","ไขควง","คีมตัด"], a:0},
+          {q:"ไดโอดมีหน้าที่หลักอย่างไร", opts:["ให้กระแสไฟฟ้าไหลทิศทางเดียว","เพิ่มแรงดันไฟฟ้า","เก็บพลังงานไฟฟ้า","ตัดกระแสไฟฟ้าตลอดเวลา"], a:0},
+          {q:"ข้อใดเป็นข้อควรระวังเมื่อทำงานเกี่ยวกับไฟฟ้า", opts:["ทำงานด้วยมือเปียก","ตรวจสอบวงจรก่อนจ่ายไฟทุกครั้ง","ใช้สายไฟที่ชำรุด","ไม่จำเป็นต้องตัดไฟก่อนซ่อม"], a:1}
+        ]
+      },
+      {
+        code:"ว32062", name:"เทคโนโลยีเสริม 2",
+        topics:[
+          {title:"ระบบดิจิทัลเบื้องต้น", body:"ความหมายของเลขฐานสอง (Binary) และการแปลงเลขฐานสองเป็นเลขฐานสิบ ซึ่งเป็นพื้นฐานของการทำงานของอุปกรณ์ดิจิทัลทุกชนิด"},
+          {title:"ลอจิกเกต (Logic Gates)", body:"หลักการทำงานของเกตพื้นฐาน เช่น AND, OR, NOT และการนำไปประยุกต์ใช้ออกแบบวงจรตรรกะอย่างง่าย"},
+          {title:"ไมโครคอนโทรลเลอร์เบื้องต้น", body:"โครงสร้างและหลักการทำงานของไมโครคอนโทรลเลอร์ในฐานะหน่วยประมวลผลขนาดเล็กที่ใช้ควบคุมอุปกรณ์อิเล็กทรอนิกส์"},
+          {title:"วงจรลอจิกผสม", body:"การนำเกตพื้นฐานหลายตัวมาต่อผสมกันเพื่อออกแบบวงจรที่ทำหน้าที่ซับซ้อนขึ้น เช่น วงจรเปรียบเทียบค่าและวงจรถอดรหัส"},
+          {title:"การเชื่อมต่ออินพุตและเอาต์พุตกับไมโครคอนโทรลเลอร์", body:"หลักการเชื่อมต่อสวิตช์ เซนเซอร์ และอุปกรณ์แสดงผล เช่น หลอดไฟหรือจอแสดงผล เข้ากับบอร์ดควบคุมเพื่อใช้งานจริง"}
+        ],
+        quiz:[
+          {q:"เลขฐานสอง 101 มีค่าเท่ากับเลขฐานสิบใด", opts:["3","5","6","7"], a:1},
+          {q:"เกตใดให้ผลลัพธ์เป็นจริงเมื่ออินพุตทั้งสองเป็นจริงเท่านั้น", opts:["OR","NOT","AND","XOR"], a:2},
+          {q:"ไมโครคอนโทรลเลอร์ทำหน้าที่ใด", opts:["จ่ายไฟฟ้ากระแสสลับ","ประมวลผลและควบคุมการทำงานของอุปกรณ์","เก็บข้อมูลถาวรเท่านั้น","ใช้แทนแบตเตอรี่"], a:1},
+          {q:"ระบบดิจิทัลใช้สัญญาณพื้นฐานกี่ระดับ", opts:["1 ระดับ","2 ระดับ (0 และ 1)","3 ระดับ","4 ระดับ"], a:1},
+          {q:"เกต NOT มีหน้าที่ใด", opts:["กลับค่าลอจิกของอินพุต","รวมค่าอินพุตสองค่า","เก็บพลังงาน","เพิ่มความถี่สัญญาณ"], a:0}
+        ]
+      },
+      {
+        code:"ว32064", name:"เทคโนโลยีเสริม 4",
+        topics:[
+          {title:"เซนเซอร์และการประยุกต์ใช้งาน", body:"ชนิดของเซนเซอร์ เช่น เซนเซอร์แสง อุณหภูมิ และระยะทาง พร้อมแนวทางประยุกต์ใช้ในงาน IoT (Internet of Things) เบื้องต้น"},
+          {title:"การเขียนโปรแกรมควบคุมอุปกรณ์", body:"หลักการเขียนโปรแกรมเพื่อรับค่าจากเซนเซอร์และสั่งงานอุปกรณ์ เช่น มอเตอร์หรือหลอดไฟ ผ่านบอร์ดควบคุม"},
+          {title:"โครงงานเทคโนโลยีขนาดเล็ก", body:"แนวทางการวางแผนและลงมือทำโครงงานที่บูรณาการเซนเซอร์ การเขียนโปรแกรม และกลไกเข้าด้วยกันเป็นชิ้นงานที่ใช้งานได้จริง"},
+          {title:"การสื่อสารข้อมูลไร้สายเบื้องต้น", body:"หลักการทำงานของ Wi-Fi และ Bluetooth ในการรับส่งข้อมูลระหว่างอุปกรณ์ ซึ่งเป็นพื้นฐานสำคัญของงาน IoT ในปัจจุบัน"},
+          {title:"การเก็บและแสดงผลข้อมูลจากเซนเซอร์", body:"วิธีการบันทึกค่าที่วัดได้จากเซนเซอร์อย่างต่อเนื่อง และการนำเสนอผลในรูปแบบกราฟหรือแดชบอร์ดอย่างง่ายเพื่อการวิเคราะห์"}
+        ],
+        quiz:[
+          {q:"เซนเซอร์คืออุปกรณ์ที่ทำหน้าที่ใด", opts:["ตรวจจับสัญญาณจากสิ่งแวดล้อมแล้วแปลงเป็นสัญญาณไฟฟ้า","จ่ายไฟให้วงจรเท่านั้น","เก็บข้อมูลถาวร","เชื่อมต่ออินเทอร์เน็ตโดยตรง"], a:0},
+          {q:"IoT ย่อมาจากคำใด", opts:["Internet of Things","Input of Technology","Internal Object Transfer","Internet Online Tool"], a:0},
+          {q:"ข้อใดคือตัวอย่างของเซนเซอร์อุณหภูมิ", opts:["LDR","Thermistor","Buzzer","Relay"], a:1},
+          {q:"การเขียนโปรแกรมควบคุมมอเตอร์ต้องอาศัยข้อมูลจากส่วนใด", opts:["ค่าที่อ่านได้จากเซนเซอร์","สีของตัวบอร์ด","ราคาของอุปกรณ์","น้ำหนักของบอร์ด"], a:0},
+          {q:"ขั้นตอนใดควรทำก่อนเริ่มลงมือประกอบโครงงานเทคโนโลยี", opts:["วางแผนและออกแบบระบบ","ซื้ออุปกรณ์ราคาแพงที่สุด","ข้ามการทดสอบ","ไม่ต้องเขียนผังงาน"], a:0}
+        ]
+      },
+      {
+        code:"ว32280", name:"English for Science 4",
+        topics:[
+          {title:"Scientific Vocabulary", body:"Common English terms used in science texts, such as hypothesis, variable, and observation, along with their Thai meanings and typical usage in scientific writing."},
+          {title:"Reading Scientific Articles", body:"Strategies for reading English science articles, including scanning for key terms, understanding data in charts, and identifying the main idea of each paragraph."},
+          {title:"Writing a Scientific Summary", body:"Structuring a short scientific summary in English: stating the purpose, describing the method briefly, and reporting the result in clear, simple sentences."},
+          {title:"Describing Data and Graphs in English", body:"Useful phrases for describing trends in data, such as increase, decrease, fluctuate, and remain constant, when discussing charts and graphs in scientific writing."},
+          {title:"Scientific Presentation Vocabulary", body:"Common expressions used when presenting findings in English, such as stating results, comparing data, and drawing conclusions confidently in front of an audience."}
+        ],
+        quiz:[
+          {q:"Which word means 'a testable prediction' in scientific writing?", opts:["Hypothesis","Result","Conclusion","Variable"], a:0},
+          {q:"What should you do first when reading a scientific article?", opts:["Memorize every word","Scan for key terms and the main idea","Skip the introduction","Read only the references"], a:1},
+          {q:"A 'variable' in an experiment refers to what?", opts:["A fixed constant number","A factor that can change or be changed","The name of the scientist","The title of the report"], a:1},
+          {q:"Which part of a summary explains what was found?", opts:["Purpose","Method","Result","Title"], a:2},
+          {q:"Which sentence is the clearest scientific statement?", opts:["The plant grew a lot, it was crazy!","The plant increased in height by 3 cm over one week.","Plants are cool things in nature.","I think the plant liked the sun maybe."], a:1}
+        ]
+      },
+      {
+        code:"ศ32264", name:"การเขียนแบบ 4",
+        topics:[
+          {title:"การเขียนแบบภาพฉาย (Orthographic Projection)", body:"หลักการแสดงชิ้นงานสามมิติด้วยภาพสองมิติหลายด้าน เช่น ภาพด้านหน้า ด้านบน และด้านข้าง เพื่อสื่อสารรูปทรงของชิ้นงานอย่างครบถ้วน"},
+          {title:"การเขียนแบบภาพสามมิติ (Isometric)", body:"เทคนิคการเขียนภาพสามมิติแบบไอโซเมตริกโดยใช้มุม 120 องศาระหว่างแกน เพื่อให้เห็นภาพรวมของชิ้นงานได้ชัดเจนในภาพเดียว"},
+          {title:"การใส่ขนาดและสัญลักษณ์ขั้นสูง", body:"หลักการกำหนดขนาด ความคลาดเคลื่อนที่ยอมรับได้ และสัญลักษณ์เฉพาะทาง เช่น สัญลักษณ์ความหยาบผิว ที่ใช้ในแบบงานอุตสาหกรรม"},
+          {title:"ภาพตัด (Sectional View)", body:"เทคนิคการเขียนภาพตัดเพื่อแสดงรายละเอียดโครงสร้างภายในของชิ้นงานที่มีความซับซ้อนซึ่งภาพฉายปกติไม่สามารถแสดงได้ชัดเจน"},
+          {title:"การเขียนแบบด้วยโปรแกรมคอมพิวเตอร์ (CAD เบื้องต้น)", body:"แนวคิดพื้นฐานของการเขียนแบบด้วยคอมพิวเตอร์ช่วยออกแบบ (CAD) เพื่อความแม่นยำ ความรวดเร็ว และความสะดวกในการแก้ไขแบบ"}
+        ],
+        quiz:[
+          {q:"ภาพฉายแบบออร์โธกราฟิกใช้แสดงชิ้นงานจากกี่ด้านโดยทั่วไป", opts:["1 ด้าน","2 ด้าน","3 ด้านหรือมากกว่า","ไม่จำกัดจำนวน"], a:2},
+          {q:"ภาพไอโซเมตริกใช้มุมระหว่างแกนเท่าใด", opts:["90 องศา","120 องศา","45 องศา","180 องศา"], a:1},
+          {q:"เหตุใดจึงต้องกำหนดค่าความคลาดเคลื่อนในแบบงาน", opts:["เพื่อความสวยงาม","เพื่อระบุขอบเขตที่ยอมรับได้ในการผลิตจริง","ไม่มีความจำเป็น","เพื่อลดจำนวนหน้าแบบ"], a:1},
+          {q:"ภาพฉายด้านบนแสดงมุมมองจากทิศทางใด", opts:["มองจากด้านหน้า","มองจากด้านข้าง","มองจากด้านบนลงล่าง","มองจากด้านล่างขึ้นบน"], a:2},
+          {q:"สัญลักษณ์ความหยาบผิวใช้บอกข้อมูลใดของชิ้นงาน", opts:["สีของชิ้นงาน","ความเรียบของพื้นผิวหลังการผลิต","น้ำหนักของชิ้นงาน","ราคาของวัสดุ"], a:1}
+        ]
+      },
+      {
+        code:"อ32201", name:"อังกฤษเสริม 1",
+        topics:[
+          {title:"Tenses เพิ่มเติม", body:"การใช้ Present Perfect และ Past Continuous ในประโยคภาษาอังกฤษ พร้อมตัวอย่างสถานการณ์ที่ใช้ในชีวิตประจำวัน"},
+          {title:"ทักษะการฟังและพูด", body:"การฝึกฟังบทสนทนาสั้น ๆ และฝึกพูดโต้ตอบในสถานการณ์ต่าง ๆ เช่น การถามทาง การสั่งอาหาร และการแนะนำตัว"},
+          {title:"คำศัพท์ในชีวิตประจำวัน", body:"คำศัพท์หมวดหมู่ต่าง ๆ ที่ใช้บ่อย เช่น การเดินทาง อาหาร และงานอดิเรก พร้อมวิธีจำคำศัพท์อย่างมีประสิทธิภาพ"},
+          {title:"การเขียนอีเมลภาษาอังกฤษเบื้องต้น", body:"โครงสร้างพื้นฐานของอีเมลทางการและไม่เป็นทางการในภาษาอังกฤษ ทั้งการขึ้นต้น เนื้อความ และการลงท้ายอีเมล"},
+          {title:"สำนวนที่ใช้บ่อยในชีวิตประจำวัน", body:"ตัวอย่างสำนวนภาษาอังกฤษ (Idioms) ที่พบบ่อยพร้อมความหมายและสถานการณ์การใช้งานจริงในชีวิตประจำวัน"}
+        ],
+        quiz:[
+          {q:"ประโยคใดใช้ Present Perfect Tense ถูกต้อง", opts:["She go to school.","She has gone to school.","She going to school.","She goed to school."], a:1},
+          {q:"เมื่อถามทางเป็นภาษาอังกฤษ ควรเริ่มต้นด้วยประโยคใด", opts:["Excuse me, how can I get to...?","Give me the way!","I don't care about the way.","Where is your money?"], a:0},
+          {q:"คำว่า 'hobby' แปลว่าอะไร", opts:["งานบ้าน","งานอดิเรก","การเดินทาง","อาหาร"], a:1},
+          {q:"Past Continuous ใช้อธิบายเหตุการณ์ลักษณะใด", opts:["เหตุการณ์ที่กำลังดำเนินอยู่ในอดีต","เหตุการณ์ในอนาคต","ความจริงทั่วไป","คำสั่ง"], a:0},
+          {q:"ประโยคใดเหมาะสำหรับการแนะนำตัว", opts:["What's the weather like?","Hi, my name is Anan. Nice to meet you.","Close the door please.","How much is this?"], a:1}
+        ]
+      },
+      {
+        code:"อ32264", name:"English 4",
+        topics:[
+          {title:"Reading Comprehension Strategies", body:"Techniques such as skimming for the main idea, scanning for details, and guessing vocabulary meaning from context."},
+          {title:"Paragraph Writing", body:"Structuring an English paragraph with a topic sentence, supporting details, and a concluding sentence."},
+          {title:"Presentation Skills", body:"Organizing a short English presentation with a clear introduction, body, and conclusion, plus tips for confident delivery."},
+          {title:"Grammar Review for Writing", body:"Common grammar points to check when writing in English, such as subject-verb agreement, correct tense usage, and sentence structure."},
+          {title:"Building Vocabulary through Context", body:"Techniques for expanding vocabulary by learning new words within meaningful sentences rather than memorizing isolated word lists."}
+        ],
+        quiz:[
+          {q:"What is 'skimming' used for while reading?", opts:["Finding every grammar mistake","Getting the general idea quickly","Memorizing the whole text","Translating word by word"], a:1},
+          {q:"Which sentence usually comes first in a paragraph?", opts:["Concluding sentence","Topic sentence","A random fact","A question"], a:1},
+          {q:"A good presentation should have which structure?", opts:["Only a conclusion","Introduction, body, and conclusion","Just pictures with no words","Random unrelated points"], a:1},
+          {q:"Guessing word meaning from context means what?", opts:["Using a dictionary for every word","Understanding meaning from surrounding sentences","Ignoring unknown words completely","Asking a friend immediately"], a:1},
+          {q:"Which is a supporting detail in a paragraph about a hobby?", opts:["The topic sentence stating the hobby","A specific example of doing the hobby","An unrelated fact about food","The paragraph title"], a:1}
+        ]
+      },
+      {
+        code:"ว32204", name:"ศึกษาค้นคว้าด้วยตนเอง 4",
+        topics:[
+          {title:"กระบวนการวิจัยเบื้องต้น", body:"ขั้นตอนเริ่มต้นของการทำวิจัย ได้แก่ การตั้งคำถามวิจัย การทบทวนความรู้ที่เกี่ยวข้อง และการตั้งสมมติฐานที่ชัดเจนและตรวจสอบได้"},
+          {title:"การเก็บรวบรวมและวิเคราะห์ข้อมูล", body:"วิธีการเก็บข้อมูลด้วยแบบสอบถาม การสังเกต หรือการทดลอง พร้อมหลักการวิเคราะห์ข้อมูลเบื้องต้นเพื่อตอบคำถามวิจัย"},
+          {title:"การเขียนรายงานและการนำเสนอ", body:"โครงสร้างของรายงานการค้นคว้า ได้แก่ บทนำ วิธีดำเนินการ ผลการศึกษา และสรุปผล พร้อมเทคนิคการนำเสนอผลงานให้น่าสนใจ"},
+          {title:"การอ้างอิงและจริยธรรมทางวิชาการ", body:"หลักการอ้างอิงแหล่งที่มาของข้อมูลอย่างถูกต้องตามหลักวิชาการ และการหลีกเลี่ยงการคัดลอกผลงานผู้อื่นโดยไม่ได้รับอนุญาต"},
+          {title:"การประเมินความน่าเชื่อถือของแหล่งข้อมูล", body:"เกณฑ์ในการพิจารณาว่าแหล่งข้อมูลใดน่าเชื่อถือ เช่น ผู้เขียน วันที่เผยแพร่ และความเป็นกลางของเนื้อหา ก่อนนำมาใช้อ้างอิงในงานวิจัย"}
+        ],
+        quiz:[
+          {q:"ขั้นตอนแรกของกระบวนการวิจัยคือข้อใด", opts:["เขียนรายงานผล","ตั้งคำถามวิจัย","แจกแบบสอบถาม","สรุปผลการทดลอง"], a:1},
+          {q:"สมมติฐานที่ดีควรมีลักษณะอย่างไร", opts:["คลุมเครือและตรวจสอบไม่ได้","ชัดเจนและสามารถตรวจสอบได้","ยาวและซับซ้อนที่สุด","ไม่เกี่ยวข้องกับคำถามวิจัย"], a:1},
+          {q:"วิธีใดใช้เก็บรวบรวมข้อมูลในการวิจัยได้", opts:["แบบสอบถาม","การสังเกต","การทดลอง","ถูกทุกข้อ"], a:3},
+          {q:"ส่วนใดของรายงานวิจัยบอกผลลัพธ์ที่ค้นพบ", opts:["บทนำ","วิธีดำเนินการ","ผลการศึกษา","ปกรายงาน"], a:2},
+          {q:"การนำเสนอผลงานวิจัยที่ดีควรเน้นสิ่งใด", opts:["พูดเร็วที่สุดเท่าที่ทำได้","สื่อสารประเด็นสำคัญให้ชัดเจนและน่าสนใจ","อ่านสไลด์ทุกคำโดยไม่สบตาผู้ฟัง","ใช้ศัพท์เทคนิคที่เข้าใจยากที่สุด"], a:1}
+        ]
+      }
+    ]
+  },
+  m6: {
+    label:"ม.6", accentClass:"g-m6", sheetNo:"03",
+    subjects:[
+      {
+        code:"ว33105", name:"วิทยาศาสตร์โลกและอวกาศ 1",
+        topics:[
+          {title:"โครงสร้างโลกและการเคลื่อนที่ของแผ่นเปลือกโลก", body:"ชั้นโครงสร้างของโลก ได้แก่ เปลือกโลก แมนเทิล และแก่นโลก พร้อมทฤษฎีการเคลื่อนที่ของแผ่นเปลือกโลกที่ก่อให้เกิดแผ่นดินไหวและภูเขาไฟ"},
+          {title:"กระบวนการเกิดหินและวัฏจักรหิน", body:"การกำเนิดหินอัคนี หินตะกอน และหินแปร พร้อมวัฏจักรหินที่แสดงการเปลี่ยนแปลงระหว่างหินแต่ละประเภทตามกาลเวลา"},
+          {title:"ภัยพิบัติทางธรณีวิทยา", body:"สาเหตุและผลกระทบของภัยพิบัติ เช่น แผ่นดินไหว ภูเขาไฟระเบิด และสึนามิ พร้อมแนวทางการเฝ้าระวังและลดความเสี่ยง"},
+          {title:"บรรยากาศและปรากฏการณ์ทางลมฟ้าอากาศ", body:"ชั้นบรรยากาศของโลกและปัจจัยที่ก่อให้เกิดปรากฏการณ์ทางอุตุนิยมวิทยา เช่น เมฆ ฝน และพายุ ซึ่งส่งผลต่อสภาพภูมิอากาศในแต่ละพื้นที่"},
+          {title:"ทรัพยากรธรณีและการใช้ประโยชน์อย่างยั่งยืน", body:"ชนิดของทรัพยากรธรณีที่สำคัญ เช่น แร่ธาตุและเชื้อเพลิงธรรมชาติ พร้อมแนวทางการใช้ประโยชน์อย่างคุ้มค่าและยั่งยืนในระยะยาว"}
+        ],
+        quiz:[
+          {q:"ชั้นในสุดของโครงสร้างโลกคือชั้นใด", opts:["เปลือกโลก","แมนเทิล","แก่นโลก","บรรยากาศ"], a:2},
+          {q:"หินชนิดใดเกิดจากการเย็นตัวของหินหนืด", opts:["หินตะกอน","หินอัคนี","หินแปร","หินปูนเทียม"], a:1},
+          {q:"สาเหตุหลักของแผ่นดินไหวส่วนใหญ่คือข้อใด", opts:["การเคลื่อนที่ของแผ่นเปลือกโลก","การขึ้นลงของน้ำทะเล","การเปลี่ยนแปลงของฤดูกาล","แสงแดดที่ร้อนจัด"], a:0},
+          {q:"วัฏจักรหินอธิบายเรื่องใด", opts:["การเปลี่ยนแปลงของหินสามชนิดตามเวลา","การเคลื่อนที่ของดวงดาว","การเกิดฝน","การเปลี่ยนแปลงของอุณหภูมิอากาศ"], a:0},
+          {q:"ภัยพิบัติใดมักเกิดตามมาหลังแผ่นดินไหวใต้ทะเลขนาดใหญ่", opts:["ภัยแล้ง","สึนามิ","หมอกควัน","น้ำค้างแข็ง"], a:1}
+        ]
+      },
+      {
+        code:"ว30263", name:"เทคโนโลยีเสริม 3",
+        topics:[
+          {title:"การเขียนโปรแกรมขั้นสูง", body:"การใช้ฟังก์ชันเพื่อแบ่งโปรแกรมเป็นส่วนย่อยที่นำกลับมาใช้ซ้ำได้ และการใช้อาร์เรย์ในการจัดเก็บข้อมูลจำนวนมากอย่างเป็นระบบ"},
+          {title:"ฐานข้อมูลเบื้องต้น", body:"แนวคิดของตารางข้อมูล ฟิลด์ และเรคคอร์ด พร้อมหลักการเบื้องต้นของการสืบค้นข้อมูลด้วยคำสั่งพื้นฐาน"},
+          {title:"การพัฒนาโครงงานซอฟต์แวร์", body:"ขั้นตอนการวางแผน ออกแบบ พัฒนา และทดสอบซอฟต์แวร์ขนาดเล็ก เพื่อแก้ปัญหาหรือตอบโจทย์การใช้งานจริง"},
+          {title:"การเขียนโปรแกรมเชิงวัตถุเบื้องต้น", body:"แนวคิดของคลาสและอ็อบเจกต์ในการจัดระเบียบโค้ดให้เป็นระบบมากขึ้น ช่วยให้การพัฒนาโปรแกรมขนาดใหญ่ทำได้ง่ายและดูแลรักษาง่ายขึ้น"},
+          {title:"การเผยแพร่และดูแลรักษาซอฟต์แวร์", body:"ขั้นตอนหลังพัฒนาซอฟต์แวร์เสร็จสิ้น เช่น การติดตั้งใช้งานจริง การเก็บข้อเสนอแนะจากผู้ใช้ และการปรับปรุงแก้ไขในภายหลัง"}
+        ],
+        quiz:[
+          {q:"ฟังก์ชันในการเขียนโปรแกรมมีประโยชน์อย่างไร", opts:["ทำให้โค้ดซ้ำซ้อนมากขึ้น","แบ่งโค้ดเป็นส่วนย่อยที่นำกลับมาใช้ซ้ำได้","ทำให้โปรแกรมทำงานช้าลงเท่านั้น","ใช้แสดงผลกราฟิกเท่านั้น"], a:1},
+          {q:"อาร์เรย์เหมาะสำหรับจัดเก็บข้อมูลลักษณะใด", opts:["ข้อมูลชุดเดียวไม่ซ้ำ","ข้อมูลจำนวนมากที่มีรูปแบบเดียวกัน","ข้อมูลภาพเท่านั้น","ไม่สามารถเก็บข้อมูลตัวเลขได้"], a:1},
+          {q:"ในฐานข้อมูล 'เรคคอร์ด' หมายถึงสิ่งใด", opts:["ชื่อของฐานข้อมูล","แถวข้อมูลหนึ่งชุดในตาราง","ชื่อของโปรแกรม","ไฟล์ภาพ"], a:1},
+          {q:"ขั้นตอนใดควรทำก่อนเริ่มพัฒนาโครงงานซอฟต์แวร์", opts:["วางแผนและออกแบบระบบ","เขียนโค้ดทันทีโดยไม่วางแผน","ข้ามการทดสอบ","เผยแพร่โปรแกรมก่อนพัฒนา"], a:0},
+          {q:"การทดสอบซอฟต์แวร์มีจุดประสงค์ใด", opts:["เพื่อหาข้อผิดพลาดและปรับปรุงก่อนใช้งานจริง","เพื่อให้โปรแกรมทำงานช้าลง","ไม่มีความจำเป็นต้องทดสอบ","เพื่อเพิ่มขนาดไฟล์"], a:0}
+        ]
+      },
+      {
+        code:"ศ33265", name:"ออกแบบผลิตภัณฑ์",
+        topics:[
+          {title:"หลักการออกแบบผลิตภัณฑ์", body:"แนวคิด 'รูปทรงตามหน้าที่ใช้งาน' (Form follows function) และหลักความสมดุล สัดส่วน และความสวยงามที่ต้องควบคู่ไปกับประโยชน์ใช้สอย"},
+          {title:"กระบวนการพัฒนาผลิตภัณฑ์", body:"ขั้นตอนตั้งแต่การหาแนวคิด การร่างแบบ การสร้างหุ่นจำลอง ไปจนถึงการสร้างต้นแบบที่ใกล้เคียงผลิตภัณฑ์จริง"},
+          {title:"การเลือกใช้วัสดุและกรรมวิธีการผลิต", body:"ปัจจัยในการเลือกวัสดุให้เหมาะกับการใช้งานจริงและกรรมวิธีการผลิตที่เหมาะสมกับปริมาณและงบประมาณ"},
+          {title:"การออกแบบเพื่อสิ่งแวดล้อม (Eco Design)", body:"แนวคิดการออกแบบผลิตภัณฑ์ที่คำนึงถึงการลดผลกระทบต่อสิ่งแวดล้อม เช่น การเลือกวัสดุที่ย่อยสลายได้และการออกแบบให้นำกลับมาใช้ใหม่"},
+          {title:"การทดสอบความพึงพอใจของผู้ใช้งาน", body:"วิธีการเก็บความคิดเห็นจากผู้ใช้จริงผ่านแบบสอบถามหรือการสัมภาษณ์ เพื่อนำข้อมูลไปปรับปรุงผลิตภัณฑ์ให้ตอบโจทย์มากขึ้น"}
+        ],
+        quiz:[
+          {q:"แนวคิด 'Form follows function' หมายความว่าอย่างไร", opts:["รูปทรงของผลิตภัณฑ์ควรสอดคล้องกับหน้าที่ใช้งาน","ความสวยงามสำคัญกว่าประโยชน์ใช้สอย","ผลิตภัณฑ์ไม่จำเป็นต้องมีรูปทรง","ฟังก์ชันไม่มีผลต่อการออกแบบ"], a:0},
+          {q:"ขั้นตอนใดมาก่อนการสร้างต้นแบบผลิตภัณฑ์", opts:["การวางจำหน่าย","การร่างแบบและหาแนวคิด","การโฆษณา","การส่งออกสินค้า"], a:1},
+          {q:"ปัจจัยใดควรพิจารณาในการเลือกวัสดุผลิตภัณฑ์", opts:["ความเหมาะสมกับการใช้งานและต้นทุน","สีที่ผู้ออกแบบชอบเท่านั้น","น้ำหนักของบรรจุภัณฑ์เท่านั้น","ไม่มีปัจจัยใดต้องพิจารณา"], a:0},
+          {q:"หุ่นจำลอง (Mock-up) มีประโยชน์อย่างไรในการออกแบบ", opts:["ใช้แสดงรูปทรงและสัดส่วนก่อนผลิตจริง","ใช้แทนผลิตภัณฑ์จริงในการขาย","ไม่มีประโยชน์ในกระบวนการออกแบบ","ใช้ลดต้นทุนโฆษณาเท่านั้น"], a:0},
+          {q:"ความสมดุลในงานออกแบบผลิตภัณฑ์หมายถึงข้อใด", opts:["การกระจายน้ำหนักองค์ประกอบให้ดูมั่นคงกลมกลืน","การใช้สีเดียวตลอดทั้งชิ้นงาน","การไม่มีรายละเอียดใด ๆ","การใช้วัสดุราคาแพงที่สุด"], a:0}
+        ]
+      },
+      {
+        code:"ว33106", name:"วิทยาศาสตร์โลกและอวกาศ 2",
+        topics:[
+          {title:"ระบบสุริยะและเอกภพ", body:"องค์ประกอบของระบบสุริยะ ได้แก่ ดวงอาทิตย์ ดาวเคราะห์ และบริวารต่าง ๆ พร้อมความรู้เบื้องต้นเกี่ยวกับกาแล็กซีและเอกภพ"},
+          {title:"ปรากฏการณ์ทางดาราศาสตร์", body:"การอธิบายปรากฏการณ์ เช่น สุริยุปราคา จันทรุปราคา และการขึ้นตกของดวงดาว ด้วยหลักการทางวิทยาศาสตร์"},
+          {title:"เทคโนโลยีอวกาศและการสำรวจ", body:"ภาพรวมของเทคโนโลยีดาวเทียมและยานอวกาศที่ใช้สำรวจอวกาศ พร้อมประโยชน์ของเทคโนโลยีอวกาศต่อชีวิตประจำวัน"},
+          {title:"การกำเนิดและวิวัฒนาการของดาวฤกษ์", body:"วัฏจักรชีวิตของดาวฤกษ์ตั้งแต่กำเนิดในเนบิวลาจนถึงจุดจบในรูปแบบต่าง ๆ เช่น ดาวแคระขาว ดาวนิวตรอน หรือหลุมดำ"},
+          {title:"หลักฐานและทฤษฎีการกำเนิดเอกภพ", body:"แนวคิดทฤษฎีบิ๊กแบง (Big Bang) และหลักฐานทางวิทยาศาสตร์ เช่น การขยายตัวของเอกภพ ที่สนับสนุนทฤษฎีนี้"}
+        ],
+        quiz:[
+          {q:"ดาวเคราะห์ในระบบสุริยะโคจรรอบสิ่งใด", opts:["โลก","ดวงจันทร์","ดวงอาทิตย์","ดาวอังคาร"], a:2},
+          {q:"สุริยุปราคาเกิดขึ้นเมื่อใด", opts:["ดวงจันทร์บังดวงอาทิตย์","โลกบังดวงจันทร์","ดวงอาทิตย์บังโลก","ดาวเคราะห์ชนกัน"], a:0},
+          {q:"กาแล็กซีที่ระบบสุริยะของเราอยู่มีชื่อว่าอะไร", opts:["แอนโดรเมดา","ทางช้างเผือก","ทริแองกูลัม","โซมเบรโร"], a:1},
+          {q:"ดาวเทียมถูกนำไปใช้ประโยชน์ในด้านใด", opts:["การสื่อสารและพยากรณ์อากาศ","ไม่มีประโยชน์ต่อชีวิตประจำวัน","ใช้เพียงเพื่อการถ่ายภาพเท่านั้น","ใช้แทนดวงจันทร์"], a:0},
+          {q:"จันทรุปราคาเกิดขึ้นเมื่อใด", opts:["ดวงจันทร์บังดวงอาทิตย์","โลกอยู่ระหว่างดวงอาทิตย์กับดวงจันทร์จนเกิดเงาบังดวงจันทร์","ดาวอังคารบังดวงจันทร์","ไม่มีเงื่อนไขพิเศษใด ๆ"], a:1}
+        ]
+      }
+    ]
+  }
+};
+
+const GRADE_ORDER = ["m4","m5","m6"];
+let session = JSON.parse(localStorage.getItem("elearn_session") || "null");
+
+function progressKey(){ return "elearn_progress_" + session.username; }
+
+function loadProgress(){
+  return JSON.parse(localStorage.getItem(progressKey()) || "{}");
+}
+function saveProgress(p){
+  localStorage.setItem(progressKey(), JSON.stringify(p));
+}
+function markViewed(code){
+  const p = loadProgress();
+  if(!p[code]) p[code] = {};
+  p[code].viewed = true;
+  saveProgress(p);
+  renderStats();
+  renderDashboard();
+}
+function recordScore(code, score, total){
+  const p = loadProgress();
+  if(!p[code]) p[code] = {};
+  p[code].viewed = true;
+  p[code].score = score;
+  p[code].total = total;
+  saveProgress(p);
+  renderStats();
+  renderDashboard();
+}
+
+function computeStats(){
+  const grade = DATA[session.grade];
+  const p = loadProgress();
+  const total = grade.subjects.length;
+  let viewedCount = 0;
+  let scoreSum = 0;
+  let scoreCount = 0;
+  grade.subjects.forEach(s=>{
+    const rec = p[s.code];
+    if(rec && rec.viewed) viewedCount++;
+    if(rec && typeof rec.score === "number"){ scoreSum += rec.score; scoreCount++; }
+  });
+  const progressPercent = total ? Math.round((viewedCount/total)*100) : 0;
+  const avgScore = scoreCount ? (scoreSum/scoreCount) : null;
+  const avgPercent = avgScore !== null ? Math.round((avgScore/5)*100) : null;
+  return { total, viewedCount, progressPercent, avgScore, avgPercent, scoreCount };
+}
+
+function renderStats(){
+  const panel = document.getElementById("stats-panel");
+  const stats = computeStats();
+  panel.innerHTML = `
+    <div class="stat-card">
+      <p class="stat-label">ความคืบหน้าการเรียน</p>
+      <p class="stat-value">${stats.progressPercent}%</p>
+      <p class="stat-sub">เปิดเรียนแล้ว ${stats.viewedCount} จาก ${stats.total} วิชา</p>
+      <div class="stat-bar-track"><div class="stat-bar-fill" style="width:${stats.progressPercent}%"></div></div>
+    </div>
+    <div class="stat-card">
+      <p class="stat-label">คะแนนเฉลี่ยรวม</p>
+      <p class="stat-value">${stats.avgScore !== null ? stats.avgScore.toFixed(1) + "/5" : "-"}</p>
+      <p class="stat-sub">${stats.scoreCount > 0 ? "จากการทำแบบฝึกหัด " + stats.scoreCount + " วิชา" : "ยังไม่มีการทำแบบฝึกหัด"}</p>
+      <div class="stat-bar-track"><div class="stat-bar-fill" style="width:${stats.avgPercent !== null ? stats.avgPercent : 0}%; background:var(--green);"></div></div>
+    </div>
+    <div class="stat-card">
+      <p class="stat-label">วิชาที่ทำแบบฝึกหัดแล้ว</p>
+      <p class="stat-value">${stats.scoreCount}/${stats.total}</p>
+      <p class="stat-sub">ระดับชั้น ${DATA[session.grade].label}</p>
+      <div class="stat-bar-track"><div class="stat-bar-fill" style="width:${stats.total ? Math.round((stats.scoreCount/stats.total)*100) : 0}%; background:var(--m5-dark);"></div></div>
+    </div>
+  `;
+}
+
+function initLogin(){
+  const gradePicker = document.getElementById("grade-picker");
+  let selectedGrade = null;
+  gradePicker.querySelectorAll(".grade-opt").forEach(el=>{
+    el.addEventListener("click", ()=>{
+      gradePicker.querySelectorAll(".grade-opt").forEach(o=>o.classList.remove("selected"));
+      el.classList.add("selected");
+      selectedGrade = el.dataset.grade;
+    });
+  });
+
+  document.getElementById("login-btn").addEventListener("click", ()=>{
+    const username = document.getElementById("username").value.trim();
+    const password = document.getElementById("password").value.trim();
+    const errEl = document.getElementById("login-error");
+    if(!username || !password || !selectedGrade){
+      errEl.style.display = "block";
+      return;
+    }
+    errEl.style.display = "none";
+    session = { username, grade: selectedGrade, date: new Date().toLocaleDateString("th-TH") };
+    localStorage.setItem("elearn_session", JSON.stringify(session));
+    enterApp();
+  });
+
+  document.getElementById("username").addEventListener("keydown", e=>{ if(e.key==="Enter") document.getElementById("login-btn").click(); });
+  document.getElementById("password").addEventListener("keydown", e=>{ if(e.key==="Enter") document.getElementById("login-btn").click(); });
+}
+
+function enterApp(){
+  document.getElementById("login-screen").classList.add("hidden");
+  document.getElementById("app").classList.remove("hidden");
+  document.getElementById("tb-student").textContent = session.username;
+  document.getElementById("tb-grade").textContent = DATA[session.grade].label;
+  document.getElementById("tb-date").textContent = session.date || new Date().toLocaleDateString("th-TH");
+  renderStats();
+  renderDashboard();
+}
+
+function renderDashboard(){
+  const dash = document.getElementById("dashboard");
+  dash.innerHTML = "";
+  const p = loadProgress();
+  GRADE_ORDER.forEach(gradeKey=>{
+    const grade = DATA[gradeKey];
+    const isActive = gradeKey === session.grade;
+    const col = document.createElement("div");
+    col.className = `grade-col ${grade.accentClass}` + (isActive ? "" : " locked");
+    col.innerHTML = `
+      <div class="grade-col-head">
+        <div>
+          <p class="col-title">${grade.label}</p>
+          <p class="col-sheet mono">SHEET ${grade.sheetNo} · ${grade.subjects.length} วิชา</p>
+        </div>
+        ${isActive ? `<span class="unlock-badge">ปลดล็อกแล้ว</span>` : `<span class="lock-badge">ล็อก</span>`}
+      </div>
+      <div class="subject-list">
+        ${grade.subjects.map((s,i)=>{
+          const rec = p[s.code];
+          const badge = rec && typeof rec.score === "number"
+            ? `<span class="subj-badge done">${rec.score}/${rec.total}</span>`
+            : `<span class="subj-badge todo">ยังไม่ทำ</span>`;
+          return `
+          <div class="subject-card" data-grade="${gradeKey}" data-index="${i}">
+            <p class="subj-code mono">${s.code}</p>
+            <p class="subj-name">${s.name}</p>
+            <div class="subj-meta"><span>${s.topics.length} หัวข้อ</span><span>แบบฝึกหัด 5 ข้อ</span>${badge}</div>
+          </div>
+        `;}).join("")}
+      </div>
+      ${!isActive ? `<div class="locked-overlay"><div class="lock-icon-wrap">&#128274;</div><span class="locked-text">ปลดล็อกเมื่อเลือกระดับชั้นนี้</span></div>` : ""}
+    `;
+    dash.appendChild(col);
+  });
+
+  dash.querySelectorAll(".subject-card[data-grade]").forEach(card=>{
+    const g = card.dataset.grade;
+    if(g !== session.grade) return;
+    card.addEventListener("click", ()=>{
+      const idx = parseInt(card.dataset.index, 10);
+      openSubjectModal(g, idx);
+    });
+  });
+}
+
+function openSubjectModal(gradeKey, idx){
+  const subject = DATA[gradeKey].subjects[idx];
+  const root = document.getElementById("modal-root");
+  root.innerHTML = `
+    <div class="modal-backdrop" id="modal-backdrop">
+      <div class="modal-sheet">
+        <div class="modal-head">
+          <div>
+            <p class="modal-code mono">${subject.code}</p>
+            <p class="modal-title">${subject.name}</p>
+          </div>
+          <button class="modal-close" id="modal-close" aria-label="ปิด">&times;</button>
+        </div>
+        <div class="modal-tabs">
+          <button class="modal-tab active" data-tab="content">เนื้อหาบทเรียน</button>
+          <button class="modal-tab" data-tab="quiz">ทำแบบฝึกหัดท้ายบท</button>
+        </div>
+        <div class="modal-body" id="modal-body"></div>
+      </div>
+    </div>
+  `;
+  renderContentTab(subject);
+  markViewed(subject.code);
+
+  document.getElementById("modal-close").addEventListener("click", closeModal);
+  document.getElementById("modal-backdrop").addEventListener("click", e=>{
+    if(e.target.id === "modal-backdrop") closeModal();
+  });
+  root.querySelectorAll(".modal-tab").forEach(tab=>{
+    tab.addEventListener("click", ()=>{
+      root.querySelectorAll(".modal-tab").forEach(t=>t.classList.remove("active"));
+      tab.classList.add("active");
+      if(tab.dataset.tab === "content") renderContentTab(subject);
+      else renderQuizTab(subject);
+    });
+  });
+}
+
+function closeModal(){
+  document.getElementById("modal-root").innerHTML = "";
+}
+
+function renderContentTab(subject){
+  const body = document.getElementById("modal-body");
+  body.innerHTML = subject.topics.map((t,i)=>`
+    <div class="topic-block">
+      <p class="topic-title"><span class="topic-num mono">0${i+1}</span> ${t.title}</p>
+      <p class="topic-body">${t.body}</p>
+    </div>
+  `).join("");
+}
+
+function renderQuizTab(subject){
+  const body = document.getElementById("modal-body");
+  const answers = new Array(subject.quiz.length).fill(null);
+  body.innerHTML = `
+    <div id="quiz-list">
+      ${subject.quiz.map((q,qi)=>`
+        <div class="quiz-q" data-qindex="${qi}">
+          <p class="quiz-q-text">${qi+1}. ${q.q}</p>
+          <div class="quiz-opts">
+            ${q.opts.map((opt,oi)=>`
+              <div class="quiz-opt" data-qi="${qi}" data-oi="${oi}">
+                <span class="quiz-opt-letter mono">${String.fromCharCode(65+oi)}</span><span>${opt}</span>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `).join("")}
+    </div>
+    <button class="quiz-submit" id="quiz-submit">ส่งคำตอบและตรวจคะแนน</button>
+    <div class="quiz-result" id="quiz-result">
+      <span>ผลคะแนนของคุณ</span>
+      <span class="quiz-score mono" id="quiz-score">0/5</span>
+    </div>
+  `;
+
+  body.querySelectorAll(".quiz-opt").forEach(opt=>{
+    opt.addEventListener("click", ()=>{
+      const qi = parseInt(opt.dataset.qi, 10);
+      const oi = parseInt(opt.dataset.oi, 10);
+      answers[qi] = oi;
+      body.querySelectorAll(`.quiz-opt[data-qi="${qi}"]`).forEach(o=>o.classList.remove("picked"));
+      opt.classList.add("picked");
+    });
+  });
+
+  document.getElementById("quiz-submit").addEventListener("click", ()=>{
+    let score = 0;
+    subject.quiz.forEach((q,qi)=>{
+      const picked = answers[qi];
+      body.querySelectorAll(`.quiz-opt[data-qi="${qi}"]`).forEach(o=>{
+        const oi = parseInt(o.dataset.oi, 10);
+        o.style.pointerEvents = "none";
+        if(oi === q.a) o.classList.add("correct");
+        else if(oi === picked && picked !== q.a) o.classList.add("incorrect");
+      });
+      if(picked === q.a) score++;
+    });
+    document.getElementById("quiz-score").textContent = `${score}/${subject.quiz.length}`;
+    document.getElementById("quiz-result").classList.add("show");
+    document.getElementById("quiz-submit").disabled = true;
+    document.getElementById("quiz-submit").style.opacity = "0.55";
+    document.getElementById("quiz-submit").style.cursor = "default";
+    recordScore(subject.code, score, subject.quiz.length);
+  });
+}
+
+document.getElementById("logout-btn").addEventListener("click", ()=>{
+  localStorage.removeItem("elearn_session");
+  session = null;
+  document.getElementById("app").classList.add("hidden");
+  document.getElementById("login-screen").classList.remove("hidden");
+  document.getElementById("username").value = "";
+  document.getElementById("password").value = "";
+  document.querySelectorAll(".grade-opt").forEach(o=>o.classList.remove("selected"));
+});
+
+initLogin();
+if(session && session.username && session.grade){
+  enterApp();
+}
+</script>
+</body>
+</html>
